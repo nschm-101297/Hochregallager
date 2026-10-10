@@ -10,9 +10,9 @@ namespace WarehouseManagementSystem.Models.PLC
     public class PlcVariableSubscribed<T> : INotifyPropertyChanged
     {
         #region Properties
-        private PlcVariable<T> _subscribedVariable;
-
-        public PlcVariable<T> SubscribedVariable
+        private PlcVariable _subscribedVariable;
+        [Browsable(false)]
+        public PlcVariable SubscribedVariable
         {
             get { return _subscribedVariable; }
             private set 
@@ -34,6 +34,17 @@ namespace WarehouseManagementSystem.Models.PLC
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSubscribed)));
             }
         }
+        private T? _readValue;
+
+        public T? ReadValue
+        {
+            get { return _readValue; }
+            private set
+            {
+                _readValue = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReadValue)));
+            }
+        }
         [Category("Subscription")]
         [DisplayName("Is subscribed")]
         [ReadOnly(true)]
@@ -49,7 +60,7 @@ namespace WarehouseManagementSystem.Models.PLC
         #endregion
 
         #region Constructors
-        public PlcVariableSubscribed(PlcVariable<T> subscribedVariable, ValueChangedAction reactionValueChanged)
+        public PlcVariableSubscribed(PlcVariable subscribedVariable, ValueChangedAction reactionValueChanged)
         {
             SubscribedVariable = subscribedVariable;
             ReactionValueChanged = reactionValueChanged;

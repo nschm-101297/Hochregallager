@@ -8,7 +8,7 @@ using TwinCAT.Ads.TypeSystem;
 
 namespace WarehouseManagementSystem.Models.PLC
 {
-    public class PlcVariable<T> : INotifyPropertyChanged
+    public class PlcVariable : INotifyPropertyChanged
     {
         #region Properties
         private string _variableName = String.Empty;
@@ -17,7 +17,7 @@ namespace WarehouseManagementSystem.Models.PLC
         [ReadOnly(true)]
         public string VariableName
         {
-            get { return _variableName = String.Empty; }
+            get { return _variableName; }
             private set 
             { 
                 _variableName = value;
@@ -63,19 +63,9 @@ namespace WarehouseManagementSystem.Models.PLC
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DataTypeName)));
             }
         }
-        private T? _readValue;
 
-        public T? ReadValue
-        {
-            get { return _readValue; }
-            private set 
-            { 
-                _readValue = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReadValue)));
-            }
-        }
         private Symbol _adsVariableReference;
-
+        [Browsable(false)]
         public Symbol AdsVariableReference
         {
             get { return _adsVariableReference; }
@@ -98,13 +88,6 @@ namespace WarehouseManagementSystem.Models.PLC
             VariableName = variableName;
             VariablePath = variablePath;
             NameVariableList = nameVariableList;
-        }
-        public PlcVariable(string variableName, string variablePath, string nameVariableList, T readValue)
-        {
-            VariableName = variableName;
-            VariablePath = variablePath;
-            NameVariableList = nameVariableList;
-            ReadValue = readValue;
         }
         #endregion
 
