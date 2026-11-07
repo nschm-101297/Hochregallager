@@ -4,8 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:WarehouseManagementSystem.Views.UserControls"
+             xmlns:modelsPlc="clr-namespace:WarehouseManagementSystem.Models.PLC"
              xmlns:extk="http://schemas.xceed.com/wpf/xaml/toolkit"
              xmlns:cmd="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:modPLC="clr-namespace:WarehouseManagementSystem.Models.PLC"
              mc:Ignorable="d"  
              Background="Beige"
              d:DesignHeight="450" d:DesignWidth="800">
@@ -44,34 +46,52 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <ListBox Grid.Column="0"
-                 Name="lbSourceVariables">
-            <cmd:Interaction.Triggers>
-                <cmd:EventTrigger EventName="DropVariableList">
-                    <cmd:InvokeCommandAction
-                                  Command="{Binding DropCommandVariableList}"
-                                  PassEventArgsToCommand="True"/>
-                </cmd:EventTrigger>
-            </cmd:Interaction.Triggers>
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Orientation="Vertical">
-                        <cmd:Interaction.Triggers>
-                            <cmd:EventTrigger EventName="MouseMove">
-                                <cmd:InvokeCommandAction
-                                              Command="{Binding DataContext.StartChildDragCommand,
-                                              RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                              PassEventArgsToCommand="True"/>
-                            </cmd:EventTrigger>
-                        </cmd:Interaction.Triggers>
-                        <Image Source="/Images/variable.png" 
-                               Width="15"/>
-                        <Label Content="{Binding Name}"
-                               ToolTip="{Binding Parent}"/>
+        <TreeView ItemsSource="{Binding ReadPlcVariables}"
+  Background="Transparent"
+  BorderThickness="0"
+          SelectedValuePath="{Binding SelectedPlcVariable,
+                                Mode=TwoWay,
+                                UpdateSourceTrigger=PropertyChanged}">
+            <TreeView.Resources>
+                <HierarchicalDataTemplate
+                    DataType="{x:Type modPLC:TagTableView}"
+                    ItemsSource="{Binding TagTableVariablesView}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/variable_List.png" Width="30"/>
+                        <Label Content="{Binding TagTablePlcProject.VariableName}"
+                       FontWeight="Bold"
+                       FontSize="20"
+                        VerticalContentAlignment="Center"/>
                     </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+                </HierarchicalDataTemplate>
+                <HierarchicalDataTemplate
+                     DataType="{x:Type modPLC:PlcVariableView}"
+                     ItemsSource="{Binding SubVariablesView}">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel.InputBindings>
+                            <MouseBinding Gesture="RightClick"
+                                Command="{Binding DataContext.SetSelectedObjectCommand,
+                                RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                CommandParameter="{Binding}"/>
+                        </StackPanel.InputBindings>
+                        <StackPanel.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Variable abonnieren"/>
+                                <MenuItem Header="Eigenschaften anzeigen"/>
+                            </ContextMenu>
+                        </StackPanel.ContextMenu>
+                        <CheckBox Margin="2,2,5,2"
+                          IsChecked="{Binding IsMarkedForSubscription,
+                                        Mode=TwoWay,
+                                        UpdateSourceTrigger=PropertyChanged}"/>
+                        <Image Source="/variable.png" Width="30"/>
+                        <Label Content="{Binding PlcVariablePlcProject.VariableName}"
+                       FontSize="15"
+                           VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </HierarchicalDataTemplate>
+            </TreeView.Resources>
+        </TreeView>
         <StackPanel Grid.Column="1"
             Orientation="Vertical">
             <Button Content="&lt;&lt;"/>
@@ -79,34 +99,6 @@
             <Button Content=">"/>
             <Button Content=">>"/>
         </StackPanel>
-        <ListBox Grid.Column="2"
-                 Name="lbSubscribedVariables">
-            <cmd:Interaction.Triggers>
-                <cmd:EventTrigger EventName="DropSubscribedList">
-                    <cmd:InvokeCommandAction
-                                  Command="{Binding DropCommandSubscribedList}"
-                                  PassEventArgsToCommand="True"/>
-                </cmd:EventTrigger>
-            </cmd:Interaction.Triggers>
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Orientation="Vertical">
-                        <cmd:Interaction.Triggers>
-                            <cmd:EventTrigger EventName="MouseMove">
-                                <cmd:InvokeCommandAction
-                                              Command="{Binding DataContext.StartChildDragCommand,
-                                              RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                              PassEventArgsToCommand="True"/>
-                            </cmd:EventTrigger>
-                        </cmd:Interaction.Triggers>
-                        <Image Source="/Images/variable.png" 
-                               Width="15"/>
-                        <Label Content="{Binding Name}"
-                               ToolTip="{Binding Parent}"/>
-                    </StackPanel>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
         <extk:PropertyGrid Grid.Column="3"
                            Margin="5"
                            ShowTitle="True"

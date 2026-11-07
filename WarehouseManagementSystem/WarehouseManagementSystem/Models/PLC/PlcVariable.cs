@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
@@ -18,8 +19,8 @@ namespace WarehouseManagementSystem.Models.PLC
         public string VariableName
         {
             get { return _variableName; }
-            private set 
-            { 
+            private set
+            {
                 _variableName = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VariableName)));
             }
@@ -31,8 +32,8 @@ namespace WarehouseManagementSystem.Models.PLC
         public string VariablePath
         {
             get { return _variablePath; }
-            private set 
-            { 
+            private set
+            {
                 _variablePath = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VariablePath)));
             }
@@ -44,35 +45,21 @@ namespace WarehouseManagementSystem.Models.PLC
         public string NameVariableList
         {
             get { return _nameVariableList; }
-            private set 
-            { 
+            private set
+            {
                 _nameVariableList = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NameVariableList)));
             }
         }
-        private string _dataTypeName = typeof(T).Name;
-        [Category("Variable")]
-        [DisplayName("Data type")]
-        [ReadOnly(true)]
-        public string DataTypeName
-        {
-            get { return _dataTypeName; }
-            private set 
-            { 
-                _dataTypeName = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DataTypeName)));
-            }
-        }
+        private ObservableCollection<PlcVariable> _subVariables;
 
-        private Symbol _adsVariableReference;
-        [Browsable(false)]
-        public Symbol AdsVariableReference
+        public ObservableCollection<PlcVariable> SubVariables
         {
-            get { return _adsVariableReference; }
-            private set 
-            { 
-                _adsVariableReference = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AdsVariableReference)));
+            get { return _subVariables; }
+            private set
+            {
+                _subVariables = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SubVariables)));
             }
         }
 
@@ -88,6 +75,7 @@ namespace WarehouseManagementSystem.Models.PLC
             VariableName = variableName;
             VariablePath = variablePath;
             NameVariableList = nameVariableList;
+            SubVariables = new ObservableCollection<PlcVariable>();
         }
         #endregion
 
