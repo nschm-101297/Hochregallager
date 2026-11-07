@@ -12,7 +12,7 @@ namespace WarehouseManagementSystem.Models.PLC
     {
         #region Properties
         private bool _isMarkedForSubscription;
-
+        [Browsable(false)]
         public bool IsMarkedForSubscription
         {
             get { return _isMarkedForSubscription; }
@@ -34,7 +34,7 @@ namespace WarehouseManagementSystem.Models.PLC
             set { _plcVariablePlcProject = value; }
         }
         private ObservableCollection<PlcVariableView> _subVariablesView;
-
+        [Browsable(false)]
         public ObservableCollection<PlcVariableView> SubVariablesView
         {
             get { return _subVariablesView; }

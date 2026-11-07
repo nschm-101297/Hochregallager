@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
@@ -9,6 +10,7 @@ using TwinCAT.Ads;
 using TwinCAT.Ads.TypeSystem;
 using TwinCAT.TypeSystem;
 using WarehouseManagementSystem.Models.ADS;
+using WarehouseManagementSystem.Models.PLC;
 
 namespace WarehouseManagementSystem.Services.ADS
 {
@@ -70,6 +72,40 @@ namespace WarehouseManagementSystem.Services.ADS
             adsConncetionClient.ClientIsLocal.CurrentValue = _adsClient.IsLocal.ToString();
 
             return adsConncetionClient;
+        }
+        public async Task<ObservableCollection<TagTable>?> GetAllPlcVariables()
+        {
+            if (!_adsClient.IsConnected)
+            {
+                return null;
+            }
+
+            CancellationToken cancel = CancellationToken.None;
+            ISymbolLoader loader = SymbolLoaderFactory.Create(_adsClient, SymbolLoaderSettings.Default);
+            ResultSymbols allSymbols = await loader.GetSymbolsAsync(cancel);
+            ObservableCollection<TagTable> allTagTables = new ObservableCollection<TagTable>();
+
+            foreach(ISymbol tagTable in allSymbols.Symbols)
+            {
+                TagTable itemTagTable = new TagTable(tagTable.InstanceName);
+                foreach(ISymbol plcVariable in tagTable.SubSymbols)
+                {
+                    PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, itemTagTable);
+                    itemTagTable.SubVariables.Add(itemPlcVariable);
+                    GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable);
+                }
+                allTagTables.Add(itemTagTable);
+            }
+            return allTagTables;
+        }
+        private void GetSubSymbolsPlcVariable(ISymbol parentSymbol, PlcVariable parentPlcVariable)
+        {
+            foreach (ISymbol plcVariable in parentSymbol.SubSymbols)
+            {
+                PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, parentPlcVariable);
+                parentPlcVariable.SubVariables.Add(itemPlcVariable);
+                GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable);
+            }
         }
         #endregion
 

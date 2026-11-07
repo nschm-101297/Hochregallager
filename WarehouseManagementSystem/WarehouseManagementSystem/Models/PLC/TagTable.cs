@@ -8,13 +8,10 @@ using System.Threading.Tasks;
 
 namespace WarehouseManagementSystem.Models.PLC
 {
-    public class TagTable : INotifyPropertyChanged
+    public class TagTable : INotifyPropertyChanged, IParentPlcVariable
     {
         #region Properties
         private string _variableName = String.Empty;
-        [Category("Variable")]
-        [DisplayName("Variable name")]
-        [ReadOnly(true)]
         public string VariableName
         {
             get { return _variableName; }

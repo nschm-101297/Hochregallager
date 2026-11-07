@@ -9,7 +9,7 @@ using TwinCAT.Ads.TypeSystem;
 
 namespace WarehouseManagementSystem.Models.PLC
 {
-    public class PlcVariable : INotifyPropertyChanged
+    public class PlcVariable : INotifyPropertyChanged, IParentPlcVariable
     {
         #region Properties
         private string _variableName = String.Empty;
@@ -38,19 +38,18 @@ namespace WarehouseManagementSystem.Models.PLC
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VariablePath)));
             }
         }
-        private string _nameVariableList = String.Empty;
-        [Category("Variable")]
-        [DisplayName("Variable list")]
-        [ReadOnly(true)]
-        public string NameVariableList
+        private IParentPlcVariable _parentPlcVariable;
+        [Browsable(false)]
+        public IParentPlcVariable ParentPlcVariable
         {
-            get { return _nameVariableList; }
-            private set
-            {
-                _nameVariableList = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NameVariableList)));
+            get { return _parentPlcVariable; }
+            private set 
+            { 
+                _parentPlcVariable = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ParentPlcVariable)));
             }
         }
+
         private ObservableCollection<PlcVariable> _subVariables;
 
         public ObservableCollection<PlcVariable> SubVariables
@@ -70,12 +69,19 @@ namespace WarehouseManagementSystem.Models.PLC
         #endregion
 
         #region Constructors
-        public PlcVariable(string variableName, string variablePath, string nameVariableList)
+        public PlcVariable(string variableName, string variablePath)
         {
             VariableName = variableName;
             VariablePath = variablePath;
-            NameVariableList = nameVariableList;
             SubVariables = new ObservableCollection<PlcVariable>();
+            ParentPlcVariable = null;
+        }
+        public PlcVariable(string variableName, string variablePath, IParentPlcVariable parentPlcVariable)
+        {
+            VariableName = variableName;
+            VariablePath = variablePath;
+            SubVariables = new ObservableCollection<PlcVariable>();
+            ParentPlcVariable = parentPlcVariable;
         }
         #endregion
 

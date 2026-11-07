@@ -46,10 +46,11 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <TreeView ItemsSource="{Binding ReadPlcVariables}"
-  Background="Transparent"
-  BorderThickness="0"
-          SelectedValuePath="{Binding SelectedPlcVariable,
+        <TreeView Grid.Column="0"
+                  ItemsSource="{Binding AllPlcVariables}"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  SelectedValuePath="{Binding SelectedPlcVariable,
                                 Mode=TwoWay,
                                 UpdateSourceTrigger=PropertyChanged}">
             <TreeView.Resources>
@@ -69,8 +70,8 @@
                      ItemsSource="{Binding SubVariablesView}">
                     <StackPanel Orientation="Horizontal">
                         <StackPanel.InputBindings>
-                            <MouseBinding Gesture="RightClick"
-                                Command="{Binding DataContext.SetSelectedObjectCommand,
+                            <MouseBinding Gesture="LeftClick"
+                                Command="{Binding DataContext.SetSelectedVariable,
                                 RelativeSource={RelativeSource AncestorType=TreeView}}"
                                 CommandParameter="{Binding}"/>
                         </StackPanel.InputBindings>
@@ -92,13 +93,60 @@
                 </HierarchicalDataTemplate>
             </TreeView.Resources>
         </TreeView>
-        <StackPanel Grid.Column="1"
-            Orientation="Vertical">
-            <Button Content="&lt;&lt;"/>
-            <Button Content="&lt;"/>
-            <Button Content=">"/>
-            <Button Content=">>"/>
+        <StackPanel Grid.Column="1" 
+                    Orientation="Vertical">
+            <Button Content="&gt;&gt;"
+                    Command="{Binding AddVariablesToSubscribe}"/>
+            <Button Content="&lt;&lt;"
+                    Command="{Binding RemoveVariableFromSubscribe}"/>
         </StackPanel>
+        <TreeView Grid.Column="2"
+                  ItemsSource="{Binding SubscribedPlcVariable}"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  SelectedValuePath="{Binding SelectedPlcVariable,
+                                              Mode=TwoWay,
+                                              UpdateSourceTrigger=PropertyChanged}">
+            <TreeView.Resources>
+                <HierarchicalDataTemplate
+                    DataType="{x:Type modPLC:TagTableView}"
+                    ItemsSource="{Binding TagTableVariablesView}">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Source="/variable_List.png" Width="30"/>
+                        <Label Content="{Binding TagTablePlcProject.VariableName}"
+                               FontWeight="Bold"
+                               FontSize="20"
+                               VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </HierarchicalDataTemplate>
+                <HierarchicalDataTemplate
+                    DataType="{x:Type modPLC:PlcVariableView}"
+                    ItemsSource="{Binding SubVariablesView}">
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel.InputBindings>
+                            <MouseBinding Gesture="LeftClick"
+                                          Command="{Binding DataContext.SetSelectedVariable,
+                                          RelativeSource={RelativeSource AncestorType=TreeView}}"
+                                          CommandParameter="{Binding}"/>
+                        </StackPanel.InputBindings>
+                        <StackPanel.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Variable deabonnieren"/>
+                                <MenuItem Header="Eigenschaften anzeigen"/>
+                            </ContextMenu>
+                        </StackPanel.ContextMenu>
+                        <CheckBox Margin="2,2,5,2"
+                                  IsChecked="{Binding IsMarkedForSubscription,
+                                  Mode=TwoWay,
+                                  UpdateSourceTrigger=PropertyChanged}"/>
+                        <Image Source="/variable.png" Width="30"/>
+                        <Label Content="{Binding PlcVariablePlcProject.VariableName}"
+                               FontSize="15"
+                               VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </HierarchicalDataTemplate>
+            </TreeView.Resources>
+        </TreeView>
         <extk:PropertyGrid Grid.Column="3"
                            Margin="5"
                            ShowTitle="True"
