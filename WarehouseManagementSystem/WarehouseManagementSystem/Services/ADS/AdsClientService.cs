@@ -90,21 +90,22 @@ namespace WarehouseManagementSystem.Services.ADS
                 TagTable itemTagTable = new TagTable(tagTable.InstanceName);
                 foreach(ISymbol plcVariable in tagTable.SubSymbols)
                 {
-                    PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, itemTagTable);
+                    PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, plcVariable.Parent.InstanceName, plcVariable.DataType.Name,
+                        itemTagTable);
                     itemTagTable.SubVariables.Add(itemPlcVariable);
-                    GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable);
+                    GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable, itemTagTable);
                 }
                 allTagTables.Add(itemTagTable);
             }
             return allTagTables;
         }
-        private void GetSubSymbolsPlcVariable(ISymbol parentSymbol, PlcVariable parentPlcVariable)
+        private void GetSubSymbolsPlcVariable(ISymbol parentSymbol, PlcVariable parentPlcVariable, TagTable tagTable)
         {
             foreach (ISymbol plcVariable in parentSymbol.SubSymbols)
             {
-                PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, parentPlcVariable);
-                parentPlcVariable.SubVariables.Add(itemPlcVariable);
-                GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable);
+                PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, plcVariable.Parent.InstanceName, plcVariable.DataType.Name, tagTable);
+                tagTable.SubVariables.Add(itemPlcVariable);
+                GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable, tagTable);
             }
         }
         #endregion

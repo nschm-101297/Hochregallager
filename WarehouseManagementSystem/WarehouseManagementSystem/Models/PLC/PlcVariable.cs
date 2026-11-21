@@ -38,27 +38,42 @@ namespace WarehouseManagementSystem.Models.PLC
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VariablePath)));
             }
         }
-        private IParentPlcVariable _parentPlcVariable;
-        [Browsable(false)]
-        public IParentPlcVariable ParentPlcVariable
+        private string _nameParentVariable = String.Empty;
+        [Category("Variable")]
+        [DisplayName("Parent variable")]
+        [ReadOnly(true)]
+        public string NameParentVariable
         {
-            get { return _parentPlcVariable; }
-            private set 
-            { 
-                _parentPlcVariable = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ParentPlcVariable)));
+            get { return _nameParentVariable; }
+            private set
+            {
+                _nameParentVariable = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(NameParentVariable)));
+            }
+        }
+        private string _dataTypeName;
+        [Category("Variable")]
+        [DisplayName("Data type")]
+        [ReadOnly(true)]
+        public string DataTypeName
+        {
+            get { return _dataTypeName; }
+            set
+            {
+                _dataTypeName = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DataTypeName)));
             }
         }
 
-        private ObservableCollection<PlcVariable> _subVariables;
+        private TagTable _tagTableItem;
 
-        public ObservableCollection<PlcVariable> SubVariables
+        public TagTable TagTableItem
         {
-            get { return _subVariables; }
-            private set
-            {
-                _subVariables = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SubVariables)));
+            get { return _tagTableItem; }
+            private set 
+            { 
+                _tagTableItem = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagTableItem)));
             }
         }
 
@@ -69,19 +84,21 @@ namespace WarehouseManagementSystem.Models.PLC
         #endregion
 
         #region Constructors
-        public PlcVariable(string variableName, string variablePath)
+        public PlcVariable(string variableName, string variablePath, string nameVariableList, string dataTypeName, TagTable parentPlcVariable)
         {
             VariableName = variableName;
             VariablePath = variablePath;
-            SubVariables = new ObservableCollection<PlcVariable>();
-            ParentPlcVariable = null;
+            NameParentVariable = nameVariableList;
+            DataTypeName = dataTypeName;
+            TagTableItem = parentPlcVariable;
         }
-        public PlcVariable(string variableName, string variablePath, IParentPlcVariable parentPlcVariable)
+        public PlcVariable(PlcVariable variable)
         {
-            VariableName = variableName;
-            VariablePath = variablePath;
-            SubVariables = new ObservableCollection<PlcVariable>();
-            ParentPlcVariable = parentPlcVariable;
+            VariableName = variable.VariableName;
+            VariablePath = variable.VariablePath;
+            NameParentVariable = variable.NameParentVariable;
+            DataTypeName = variable.DataTypeName;
+            TagTableItem = variable.TagTableItem;
         }
         #endregion
 

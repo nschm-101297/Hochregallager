@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 
 namespace WarehouseManagementSystem.Models.PLC
 {
-    public enum ValueChangedAction
+    public enum ValueChangedReaction
     {
-        None, 
-        RequestNewOrder, 
-        FinishedOrder
+        None,
+        DatabaseRequest,
+        DatabaseWritting
     }
 }

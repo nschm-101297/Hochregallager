@@ -40,9 +40,9 @@ namespace WarehouseManagementSystem.Models.PLC
 
         #region Constructors
         public TagTable() { }
-        public TagTable(string variableName)
+        public TagTable(string tagTableName)
         {
-            VariableName = variableName;
+            VariableName = tagTableName;
             SubVariables = new ObservableCollection<PlcVariable>();
         }
         #endregion
