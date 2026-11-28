@@ -118,6 +118,12 @@ namespace WarehouseManagementSystem.Services.ADS
                 return null;
             }
 
+            Symbol existingSymbol = _allSubscribedVariables.Where(sv => sv.InstancePath == variableSubscribed.VariablePath).FirstOrDefault();
+            if (existingSymbol != null)
+            {
+                return false;
+            }
+
             try
             {
                 ISymbolLoader loader = SymbolLoaderFactory.Create(_adsClient, SymbolLoaderSettings.Default);

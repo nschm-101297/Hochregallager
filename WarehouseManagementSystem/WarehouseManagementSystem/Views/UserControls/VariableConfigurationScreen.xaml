@@ -46,19 +46,24 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <ListBox Name="lbxAllVariables"
-         Grid.Column="0"
-         Background="Transparent"
-         ItemsSource="{Binding ReadPlcVariables}"
-         BorderThickness="2"
-         BorderBrush="Black"
-         SelectionMode="Multiple">
+                 Grid.Column="0"
+                 Grid.Row="0"
+                 Background="Transparent"
+                 ItemsSource="{Binding ReadPlcVariables}"
+                 BorderThickness="2"
+                 BorderBrush="Black"
+                 SelectionMode="Multiple">
             <ListBox.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Move one variable"
-                      Command="{Binding MoveOneSelectedVariable}"/>
+                              Command="{Binding MoveOneSelectedVariable}"/>
                     <MenuItem Header="Move all variables"
-                      Command="{Binding MoveAllSelectedVariables}"/>
+                              Command="{Binding MoveAllSelectedVariables}"/>
                 </ContextMenu>
             </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
@@ -99,6 +104,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
         <StackPanel Grid.Column="1"
+                    Grid.Row="0"
                     Orientation="Vertical">
             <Button Content="&lt;&lt;"
                     Margin="5"
@@ -108,12 +114,13 @@
                     Command="{Binding MoveAllSelectedVariables}"/>
         </StackPanel>
         <ListBox Name="lbxSubscribedVariables"
-         Grid.Column="2"
-         Background="Transparent"
-         ItemsSource="{Binding SubscripedVariables}"
-         BorderThickness="2"
-         BorderBrush="Black"
-         SelectionMode="Multiple">
+                 Grid.Column="2"
+                 Grid.Row="0"
+                 Background="Transparent"
+                 ItemsSource="{Binding SubscripedVariables}"
+                 BorderThickness="2"
+                 BorderBrush="Black"
+                 SelectionMode="Multiple">
             <ListBox.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Move one variable"
@@ -156,10 +163,20 @@
             </ListBox.ItemTemplate>
         </ListBox>
         <extk:PropertyGrid Grid.Column="3"
+                   Grid.Row="0"
                    Margin="5"
                    ShowTitle="True"
                    SelectedObject="{Binding Path=SelectedItem, 
                                             ElementName=lbxSubscribedVariables}"
                    AutoGenerateProperties="True" />
+        <Button Grid.Column="3"
+                 Grid.Row="1"
+                Command="{Binding SubscribeVariables}">
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Images/addSubscription.png" Width="30"/>
+                <Label Content="Subscribe"
+                       BorderThickness="0"/>
+            </StackPanel>
+        </Button>
     </Grid>
 </UserControl>

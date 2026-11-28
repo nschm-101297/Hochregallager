@@ -26,6 +26,8 @@ namespace WarehouseManagementSystem.ViewModels
         private ListBox _referenceSubscribedVariables;
         public ICommand MoveAllSelectedSubscribedVariables { get; set; }
         public ICommand MoveAllSelectedVariables { get; set; }
+        public ICommand SubscribeVariables { get; set; }
+
         private ObservableCollection<TagTable> _allTagTables;
 
         public ObservableCollection<TagTable> AllTagTables
@@ -114,6 +116,15 @@ namespace WarehouseManagementSystem.ViewModels
         public bool MoveAllSelectedVariablesCanExecute(object par)
         {
             return _referenceAllVariables?.SelectedItems.Count > 0;
+        }
+        public void SubscribeVariablesExecute(object par)
+        {
+            List<PlcVariableSubscribed> unsubscribedNotifications = SubscripedVariables.Where(sv => !sv.IsSubscribed).ToList();
+
+        }
+        public bool SubscribeVariablesCanExecute(object par)
+        {
+            return SubscripedVariables.Count > 0;
         }
         #endregion
 
