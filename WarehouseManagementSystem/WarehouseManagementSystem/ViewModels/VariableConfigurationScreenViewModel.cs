@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using WarehouseManagementSystem.Commands;
 using WarehouseManagementSystem.Models.PLC;
 using WarehouseManagementSystem.Services.ADS;
@@ -24,9 +25,7 @@ namespace WarehouseManagementSystem.ViewModels
         private ListBox _referenceAllVariables;
         private ListBox _referenceSubscribedVariables;
         public ICommand MoveAllSelectedSubscribedVariables { get; set; }
-        public ICommand MoveOneSelectedSubscribedVariable { get; set; }
         public ICommand MoveAllSelectedVariables { get; set; }
-        public ICommand MoveOneSelectedVariable { get; set; }
         private ObservableCollection<TagTable> _allTagTables;
 
         public ObservableCollection<TagTable> AllTagTables
@@ -64,9 +63,7 @@ namespace WarehouseManagementSystem.ViewModels
             _referenceAllVariables = null;
             _referenceSubscribedVariables = null;
             MoveAllSelectedSubscribedVariables = new RelayCommand(MoveAllSelectedSubscribedVariablesExecute, MoveAllSelectedSubscribedVariablesCanExecute);
-            MoveOneSelectedSubscribedVariable = new RelayCommand(MoveOneSelectedSubscribedVariablesExecute, MoveOneSelectedSubscribedVariablesCanExecute);
             MoveAllSelectedVariables = new RelayCommand(MoveAllSelectedVariablesExecute, MoveAllSelectedVariablesCanExecute);
-            MoveOneSelectedVariable = new RelayCommand(MoveOneSelectedVariablesExecute, MoveOneSelectedVariablesCanExecute);
             _ = InitializeAllVariables();
         }
         public VariableConfigurationScreenViewModel(VariableConfigurationScreen configurationScreen)
@@ -76,9 +73,7 @@ namespace WarehouseManagementSystem.ViewModels
             _referenceAllVariables = null;
             _referenceSubscribedVariables = null;
             MoveAllSelectedSubscribedVariables = new RelayCommand(MoveAllSelectedSubscribedVariablesExecute, MoveAllSelectedSubscribedVariablesCanExecute);
-            MoveOneSelectedSubscribedVariable = new RelayCommand(MoveOneSelectedSubscribedVariablesExecute, MoveOneSelectedSubscribedVariablesCanExecute);
             MoveAllSelectedVariables = new RelayCommand(MoveAllSelectedVariablesExecute, MoveAllSelectedVariablesCanExecute);
-            MoveOneSelectedVariable = new RelayCommand(MoveOneSelectedVariablesExecute, MoveOneSelectedVariablesCanExecute);
             _ = InitializeAllVariables();
         }
         #endregion
@@ -92,7 +87,7 @@ namespace WarehouseManagementSystem.ViewModels
             {
                 PlcVariable normalVariable = new PlcVariable(item.VariableName, item.VariablePath,
                                                             item.NameParentVariable, item.DataTypeName, item.TagTableItem);
-                TagTable normalVariableTagTable = AllTagTables.Where(tg => tg.VariableName == item.TagTableItem.VariableName).FirstOrDefault();
+                TagTable normalVariableTagTable = AllTagTables.Where(tg => tg.TagTableName == item.TagTableItem.TagTableName).FirstOrDefault();
                 if (normalVariableTagTable != null)
                 {
                     normalVariableTagTable.SubVariables.Add(normalVariable);
@@ -104,72 +99,21 @@ namespace WarehouseManagementSystem.ViewModels
         {
             return _referenceSubscribedVariables?.SelectedItems.Count > 0;
         }
-        public void MoveOneSelectedSubscribedVariablesExecute(object par)
-        {
-            PlcVariableSubscribed selectedSubscribedVariableConverted = _referenceSubscribedVariables.SelectedItem as PlcVariableSubscribed;
-            if (selectedSubscribedVariableConverted is null)
-            {
-                MessageBox.Show("Converting selected item failed!",
-                                "Converting selected item",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                return;
-            }
-            PlcVariable normalVariable = new PlcVariable(selectedSubscribedVariableConverted.VariableName, selectedSubscribedVariableConverted.VariablePath,
-                                                        selectedSubscribedVariableConverted.NameParentVariable, selectedSubscribedVariableConverted.DataTypeName,
-                                                        selectedSubscribedVariableConverted.TagTableItem);
-            TagTable normalVariableTagTable = AllTagTables.Where(tg => tg.VariableName == selectedSubscribedVariableConverted.TagTableItem.VariableName).FirstOrDefault();
-            if (normalVariableTagTable != null)
-            {
-                normalVariableTagTable.SubVariables.Add(normalVariable);
-                SubscripedVariables.Remove(selectedSubscribedVariableConverted);
-            }
-        }
-        public bool MoveOneSelectedSubscribedVariablesCanExecute(object par)
-        {
-            return _referenceSubscribedVariables?.SelectedItems.Count == 1;
-        }
         public void MoveAllSelectedVariablesExecute(object par)
         {
-            var allSelectedPlcVariables = _referenceAllVariables.SelectedItems.Cast<PlcVariable>().ToList();
-
-            foreach (PlcVariable item in allSelectedPlcVariables)
+            List<PlcVariable> allSelectedVariables = FindAllSubListBoxes<ListBox>(_referenceAllVariables).
+                                                                     SelectMany(listbox => listbox.SelectedItems.OfType<PlcVariable>()).
+                                                                     Distinct().
+                                                                     ToList();
+            foreach (var item in allSelectedVariables)
             {
-                PlcVariableSubscribed subscribingVariable = new PlcVariableSubscribed(item);
-                TagTable normalVariableTagTable = AllTagTables.Where(tg => tg.VariableName == item.TagTableItem.VariableName).FirstOrDefault();
-                if (normalVariableTagTable != null)
-                {
-                    SubscripedVariables.Add(subscribingVariable);
-                    normalVariableTagTable.SubVariables.Remove(item);
-                }
+                PlcVariableSubscribed variableSubscribed = new PlcVariableSubscribed(item);
+                SubscripedVariables.Add(variableSubscribed);
             }
         }
         public bool MoveAllSelectedVariablesCanExecute(object par)
         {
             return _referenceAllVariables?.SelectedItems.Count > 0;
-        }
-        public void MoveOneSelectedVariablesExecute(object par)
-        {
-            PlcVariable selectedVariableConverted = _referenceAllVariables.SelectedItem as PlcVariable;
-            if (selectedVariableConverted is null)
-            {
-                MessageBox.Show("Converting selected item failed!",
-                                "Converting selected item",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Error);
-                return;
-            }
-            PlcVariableSubscribed subscribingVariable = new PlcVariableSubscribed(selectedVariableConverted);
-            TagTable normalVariableTagTable = AllTagTables.Where(tg => tg.VariableName == selectedVariableConverted.TagTableItem.VariableName).FirstOrDefault();
-            if (normalVariableTagTable != null)
-            {
-                SubscripedVariables.Add(subscribingVariable);
-                normalVariableTagTable.SubVariables.Remove(selectedVariableConverted);
-            }
-        }
-        public bool MoveOneSelectedVariablesCanExecute(object par)
-        {
-            return _referenceAllVariables?.SelectedItems.Count == 1;
         }
         #endregion
 
@@ -232,8 +176,26 @@ namespace WarehouseManagementSystem.ViewModels
 
             foreach(var tagTable in resultAllTagtables)
             {
-                TagTable tagTableItem = new TagTable(tagTable.VariableName);
+                TagTable tagTableItem = new TagTable(tagTable.TagTableName);
                 AllTagTables.Add(tagTableItem);
+            }
+        }
+        private IEnumerable<T> FindAllSubListBoxes<T>(DependencyObject parent)
+            where T : DependencyObject
+        {
+            for(int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                DependencyObject childVisualObject = VisualTreeHelper.GetChild(parent, i);
+
+                if(childVisualObject is T matchingChild)
+                {
+                    yield return matchingChild;
+                }
+
+                foreach (T descendant in FindAllSubListBoxes<T>(childVisualObject))
+                {
+                    yield return descendant;
+                }
             }
         }
         #endregion

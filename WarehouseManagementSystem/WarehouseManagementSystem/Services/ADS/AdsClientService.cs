@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows;
 using TwinCAT;
 using TwinCAT.Ads;
 using TwinCAT.Ads.TypeSystem;
@@ -21,6 +22,7 @@ namespace WarehouseManagementSystem.Services.ADS
         private string _amsNetId;
         private string _portNumber;
         private AdsClient _adsClient;
+        private List<Symbol> _allSubscribedVariables;
         #endregion
 
         #region Events
@@ -33,6 +35,7 @@ namespace WarehouseManagementSystem.Services.ADS
         {
             _adsClient = new AdsClient();
             _adsClient.ConnectionStateChanged += RuntimeClient_ConnectionStateChanged;
+            _allSubscribedVariables = new List<Symbol>();
         }
         #endregion
 
@@ -106,6 +109,58 @@ namespace WarehouseManagementSystem.Services.ADS
                 PlcVariable itemPlcVariable = new PlcVariable(plcVariable.InstanceName, plcVariable.InstancePath, plcVariable.Parent.InstanceName, plcVariable.DataType.Name, tagTable);
                 tagTable.SubVariables.Add(itemPlcVariable);
                 GetSubSymbolsPlcVariable(plcVariable, itemPlcVariable, tagTable);
+            }
+        }
+        public bool? SubscribePlcVariable(PlcVariableSubscribed variableSubscribed, EventHandler<ValueChangedEventArgs> valueChangedEventhandler)
+        {
+            if (!_adsClient.IsConnected)
+            {
+                return null;
+            }
+
+            try
+            {
+                ISymbolLoader loader = SymbolLoaderFactory.Create(_adsClient, SymbolLoaderSettings.Default);
+                Symbol subscribingSymbol = (Symbol)loader.Symbols[variableSubscribed.VariablePath];
+                subscribingSymbol.NotificationSettings = new NotificationSettings(AdsTransMode.OnChange, 500, 0);
+                subscribingSymbol.ValueChanged += valueChangedEventhandler;
+                _allSubscribedVariables.Add(subscribingSymbol);
+                return true;
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                                "Variable Subscribing",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                return false;
+            }
+        }
+        public bool? DesubscribePlcVariable(PlcVariableSubscribed variableSubscribed, EventHandler<ValueChangedEventArgs> valueChangedEventhandler)
+        {
+            if (!_adsClient.IsConnected)
+            {
+                return null;
+            }
+
+            try
+            {
+                Symbol subscribingSymbol = _allSubscribedVariables.Where(sv => sv.InstancePath == variableSubscribed.VariablePath).FirstOrDefault();
+                if (subscribingSymbol == null)
+                {
+                    return null;
+                }
+                subscribingSymbol.ValueChanged -= valueChangedEventhandler;
+                _allSubscribedVariables.Remove(subscribingSymbol);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message,
+                                "Variable Desubscribing",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                return false;
             }
         }
         #endregion

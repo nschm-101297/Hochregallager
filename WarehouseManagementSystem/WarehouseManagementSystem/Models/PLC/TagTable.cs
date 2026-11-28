@@ -11,14 +11,14 @@ namespace WarehouseManagementSystem.Models.PLC
     public class TagTable : INotifyPropertyChanged, IParentPlcVariable
     {
         #region Properties
-        private string _variableName = String.Empty;
-        public string VariableName
+        private string _tagTableName = String.Empty;
+        public string TagTableName
         {
-            get { return _variableName; }
+            get { return _tagTableName; }
             private set
             {
-                _variableName = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VariableName)));
+                _tagTableName = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TagTableName)));
             }
         }
         private ObservableCollection<PlcVariable> _subVariables;
@@ -42,7 +42,7 @@ namespace WarehouseManagementSystem.Models.PLC
         public TagTable() { }
         public TagTable(string tagTableName)
         {
-            VariableName = tagTableName;
+            TagTableName = tagTableName;
             SubVariables = new ObservableCollection<PlcVariable>();
         }
         #endregion

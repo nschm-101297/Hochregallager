@@ -63,33 +63,37 @@
             </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Expander Header="{Binding VariableName,
-                              Mode=OneWay,
-                              UpdateSourceTrigger=PropertyChanged}"
+                    <Expander Header="{Binding ParentName}"
                               IsExpanded="False">
-                        <StackPanel Orientation="Vertical">
-                            <TextBlock Margin="2,2"
-                                       IsEnabled="False">
-                                       <Run Text="Variable path: "/>
-                                       <Run Text="{Binding VariablePath,
-                                            Mode=OneWay,
-                                            UpdateSourceTrigger=PropertyChanged}"/>
-                            </TextBlock>
-                            <TextBlock Margin="2,2"
-                                       IsEnabled="False">
-                                    <Run Text="Variable list: "/>
-                                    <Run Text="{Binding NameVariableList,
-                                         Mode=OneWay,
-                                         UpdateSourceTrigger=PropertyChanged}"/>
-                            </TextBlock>
-                            <TextBlock Margin="2,2"
-                                       IsEnabled="False">
-                                    <Run Text="Data type: "/>
-                                    <Run Text="{Binding DataTypeName,
-                                         Mode=OneWay,
-                                         UpdateSourceTrigger=PropertyChanged}"/>
-                            </TextBlock>
-                        </StackPanel>
+                        <ListBox ItemsSource="{Binding ChildSubElements}"
+                                 x:Name="SubVariablesListBox">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Label Grid.Column="0" 
+                                               Grid.Row="0"
+                                               Content="Name Child: "/>
+                                        <Label Grid.Column="1" 
+                                               Grid.Row="0"
+                                               Content="{Binding ChildName}"/>
+                                        <Label Grid.Column="0" 
+                                               Grid.Row="1"
+                                               Content="Name Parent: "/>
+                                        <Label Grid.Column="1" 
+                                               Grid.Row="1"
+                                               Content="{Binding ParentName}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </Expander>
                 </DataTemplate>
             </ListBox.ItemTemplate>
@@ -99,12 +103,6 @@
             <Button Content="&lt;&lt;"
                     Margin="5"
                     Command="{Binding MoveAllSelectedSubscribedVariables}"/>
-            <Button Content="&lt;"
-                    Margin="5"
-                    Command="{Binding MoveOneSelectedSubscribedVariable}"/>
-            <Button Content="&gt;"
-                    Margin="5"
-                    Command="{Binding MoveOneSelectedVariable}"/>
             <Button Content="&gt;&gt;"
                     Margin="5"
                     Command="{Binding MoveAllSelectedVariables}"/>
