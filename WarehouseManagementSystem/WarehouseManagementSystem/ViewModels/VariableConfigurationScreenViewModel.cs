@@ -9,9 +9,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using TwinCAT.Ads;
 using WarehouseManagementSystem.Commands;
 using WarehouseManagementSystem.Models.PLC;
 using WarehouseManagementSystem.Services.ADS;
+using WarehouseManagementSystem.Services.PLC;
 using WarehouseManagementSystem.Views;
 using WarehouseManagementSystem.Views.UserControls;
 using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
@@ -22,6 +24,7 @@ namespace WarehouseManagementSystem.ViewModels
     {
         #region Properties
         private AdsClientService _clientService;
+        private ValueChangedEventHandlerService _valueChangedEventHandlerService;
         private ListBox _referenceAllVariables;
         private ListBox _referenceSubscribedVariables;
         public ICommand MoveAllSelectedSubscribedVariables { get; set; }
@@ -62,6 +65,7 @@ namespace WarehouseManagementSystem.ViewModels
         {
             App app = (App)Application.Current;
             _clientService = app?.AdsClient;
+            _valueChangedEventHandlerService = app?.PLCVariableValueChangedService;
             _referenceAllVariables = null;
             _referenceSubscribedVariables = null;
             MoveAllSelectedSubscribedVariables = new RelayCommand(MoveAllSelectedSubscribedVariablesExecute, MoveAllSelectedSubscribedVariablesCanExecute);
@@ -120,7 +124,26 @@ namespace WarehouseManagementSystem.ViewModels
         public void SubscribeVariablesExecute(object par)
         {
             List<PlcVariableSubscribed> unsubscribedNotifications = SubscripedVariables.Where(sv => !sv.IsSubscribed).ToList();
+            bool? subscriptionResult;
 
+            foreach (PlcVariableSubscribed item in unsubscribedNotifications)
+            {
+                switch (item.SubscribedValueChangedReaction)
+                {
+                    case ValueChangedReaction.None:
+                        break;
+                    case ValueChangedReaction.DatabaseRequest:
+                        subscriptionResult = _clientService.SubscribePlcVariable(item, _valueChangedEventHandlerService.ValueChanged_DatabaseRequest);
+                        item.IsSubscribed = subscriptionResult.HasValue? subscriptionResult.Value : false;
+                        _valueChangedEventHandlerService.AllReadSubscribingVariables.Add(item);
+                        break;
+                    case ValueChangedReaction.DatabaseWritting:
+                        subscriptionResult = _clientService.SubscribePlcVariable(item, _valueChangedEventHandlerService.ValueChanged_DatabaseWritting);
+                        item.IsSubscribed = subscriptionResult.HasValue ? subscriptionResult.Value : false;
+                        _valueChangedEventHandlerService.AllReadSubscribingVariables.Add(item);
+                        break;
+                }
+            }
         }
         public bool SubscribeVariablesCanExecute(object par)
         {

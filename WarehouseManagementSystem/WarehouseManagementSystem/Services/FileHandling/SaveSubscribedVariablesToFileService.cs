@@ -12,7 +12,7 @@ using WarehouseManagementSystem.Models.PLC;
 
 namespace WarehouseManagementSystem.Services.FileHandling
 {
-    public class SaveSubscribedVariablesToFile
+    public class SaveSubscribedVariablesToFileService
     {
         #region Properties
 
@@ -38,6 +38,10 @@ namespace WarehouseManagementSystem.Services.FileHandling
             {
                 return false;
             }
+            if (!Path.Exists(path))
+            {
+                return false;
+            }
             ObservableCollection<PlcVariableSubscribed> onlyAlreadySubscribesVariables = new ObservableCollection<PlcVariableSubscribed>(subscribedVariables.Where(sv => sv.IsSubscribed).ToList());
 
             try
@@ -57,10 +61,14 @@ namespace WarehouseManagementSystem.Services.FileHandling
 
         }
 
-        public async Task<List<PlcVariableSubscribed>?> ReadAllSubscribedVariables(string path)
+        public async Task<ObservableCollection<PlcVariableSubscribed>?> ReadAllSubscribedVariables(string path)
         {
             string fileExtension = Path.GetExtension(path);
             if (fileExtension.Length == 0)
+            {
+                return null;
+            }
+            if (!Path.Exists(path))
             {
                 return null;
             }
@@ -69,8 +77,8 @@ namespace WarehouseManagementSystem.Services.FileHandling
             {
                 string json = File.ReadAllText(path);
 
-                List<PlcVariableSubscribed>? variables =
-                    JsonSerializer.Deserialize<List<PlcVariableSubscribed>>(
+                ObservableCollection<PlcVariableSubscribed>? variables =
+                    JsonSerializer.Deserialize<ObservableCollection<PlcVariableSubscribed>>(
                         json,
                         new JsonSerializerOptions
                         {
