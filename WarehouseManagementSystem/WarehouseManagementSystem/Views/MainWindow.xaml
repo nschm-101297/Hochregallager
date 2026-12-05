@@ -8,6 +8,7 @@
         xmlns:uc="clr-namespace:WarehouseManagementSystem.Views.UserControls"
         mc:Ignorable="d"
         Background="Beige"
+        Icon="/Images/hochregallager.ico"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         Title="WarehouseManagementSystem" Height="450" Width="800">
