@@ -156,7 +156,12 @@ namespace WarehouseManagementSystem.ViewModels
         }
         public void ADSVariableConnectionExecute(object par)
         {
-
+            if (_parentViewModel == null)
+            {
+                return;
+            }
+            _parentViewModel.Header = "ADS-Variable Subscription";
+            _parentViewModel.SubScreen = new VariableConfigurationScreenViewModel();
         }
         public bool ADSVariableConnectionCanExecute(object par)
         {

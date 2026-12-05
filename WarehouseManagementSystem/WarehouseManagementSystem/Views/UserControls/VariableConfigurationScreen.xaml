@@ -10,6 +10,7 @@
              xmlns:modPLC="clr-namespace:WarehouseManagementSystem.Models.PLC"
              mc:Ignorable="d"  
              Background="Beige"
+             Name="ucNameConfigurationScreen"
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
         <Style TargetType="ListBox">
@@ -108,10 +109,12 @@
                     Orientation="Vertical">
             <Button Content="&lt;&lt;"
                     Margin="5"
-                    Command="{Binding MoveAllSelectedSubscribedVariables}"/>
+                    Command="{Binding MoveAllSelectedSubscribedVariables}"
+                    CommandParameter="{Binding ElementName=ucNameConfigurationScreen}"/>
             <Button Content="&gt;&gt;"
                     Margin="5"
-                    Command="{Binding MoveAllSelectedVariables}"/>
+                    Command="{Binding MoveAllSelectedVariables}"
+                    CommandParameter="{Binding ElementName=ucNameConfigurationScreen}"/>
         </StackPanel>
         <ListBox Name="lbxSubscribedVariables"
                  Grid.Column="2"

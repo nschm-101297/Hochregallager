@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Navigation;
 using TwinCAT.Ads;
 using WarehouseManagementSystem.Commands;
 using WarehouseManagementSystem.Models.PLC;
@@ -43,16 +44,9 @@ namespace WarehouseManagementSystem.ViewModels
             }
         }
 
-        private ObservableCollection<PlcVariableSubscribed> _subsricpedVariables;
-
         public ObservableCollection<PlcVariableSubscribed> SubscripedVariables
         {
-            get { return _subsricpedVariables; }
-            set
-            {
-                _subsricpedVariables = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SubscripedVariables)));
-            }
+            get { return _valueChangedEventHandlerService.AllReadSubscribingVariables; }
         }
         #endregion
 
@@ -87,6 +81,15 @@ namespace WarehouseManagementSystem.ViewModels
         #region Command-Methods
         public void MoveAllSelectedSubscribedVariablesExecute(object par)
         {
+            if(_referenceSubscribedVariables == null)
+            {
+                VariableConfigurationScreen configurationScreen = par as VariableConfigurationScreen;
+                if(configurationScreen is null)
+                {
+                    return;
+                }
+                GetReferenceListBoxelements(configurationScreen);
+            }
             var allSelectedPlcVariables = _referenceSubscribedVariables.SelectedItems.Cast<PlcVariableSubscribed>().ToList();
 
             foreach (PlcVariableSubscribed item in allSelectedPlcVariables)
@@ -107,6 +110,16 @@ namespace WarehouseManagementSystem.ViewModels
         }
         public void MoveAllSelectedVariablesExecute(object par)
         {
+            if (_referenceAllVariables == null)
+            {
+                VariableConfigurationScreen configurationScreen = par as VariableConfigurationScreen;
+                if (configurationScreen is null)
+                {
+                    return;
+                }
+                GetReferenceListBoxelements(configurationScreen);
+            }
+
             List<PlcVariable> allSelectedVariables = FindAllSubListBoxes<ListBox>(_referenceAllVariables).
                                                                      SelectMany(listbox => listbox.SelectedItems.OfType<PlcVariable>()).
                                                                      Distinct().
