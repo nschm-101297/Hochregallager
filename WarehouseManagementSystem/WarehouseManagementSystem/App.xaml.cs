@@ -88,6 +88,10 @@ namespace WarehouseManagementSystem
         {
             SaveSubscribedVariablesToFileService fileService = new SaveSubscribedVariablesToFileService();
             ObservableCollection<PlcVariableSubscribed> allReadSubscribedVariables = await fileService.ReadAllSubscribedVariables(@"C:\LocalProjects\Beckhoff\Hochregallager\savedPlcVariableSubscription.json");
+            if (allReadSubscribedVariables == null)
+            {
+                return;
+            }
             PLCVariableValueChangedService = new ValueChangedEventHandlerService(allReadSubscribedVariables, DatabaseClient);
 
             foreach (PlcVariableSubscribed plcVariableForSubscription in allReadSubscribedVariables)

@@ -89,7 +89,7 @@ namespace WarehouseManagementSystem.Services.FileHandling
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message,
-                                "Saving subscribed variables",
+                                "Reading subscribed variables",
                                 MessageBoxButton.OK,
                                 MessageBoxImage.Error);
                 return null;
