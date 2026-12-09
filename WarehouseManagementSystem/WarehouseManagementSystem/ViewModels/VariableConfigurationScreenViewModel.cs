@@ -46,7 +46,7 @@ namespace WarehouseManagementSystem.ViewModels
 
         public ObservableCollection<PlcVariableSubscribed> SubscripedVariables
         {
-            get { return _valueChangedEventHandlerService.AllReadSubscribingVariables; }
+            get { return _valueChangedEventHandlerService?.AllReadSubscribingVariables; }
         }
         #endregion
 
@@ -62,6 +62,7 @@ namespace WarehouseManagementSystem.ViewModels
             _valueChangedEventHandlerService = app?.PLCVariableValueChangedService;
             _referenceAllVariables = null;
             _referenceSubscribedVariables = null;
+            AllTagTables = new ObservableCollection<TagTable>();
             MoveAllSelectedSubscribedVariables = new RelayCommand(MoveAllSelectedSubscribedVariablesExecute, MoveAllSelectedSubscribedVariablesCanExecute);
             MoveAllSelectedVariables = new RelayCommand(MoveAllSelectedVariablesExecute, MoveAllSelectedVariablesCanExecute);
             _ = InitializeAllVariables();
@@ -72,6 +73,7 @@ namespace WarehouseManagementSystem.ViewModels
             _clientService = app?.AdsClient;
             _referenceAllVariables = null;
             _referenceSubscribedVariables = null;
+            AllTagTables = new ObservableCollection<TagTable>();
             MoveAllSelectedSubscribedVariables = new RelayCommand(MoveAllSelectedSubscribedVariablesExecute, MoveAllSelectedSubscribedVariablesCanExecute);
             MoveAllSelectedVariables = new RelayCommand(MoveAllSelectedVariablesExecute, MoveAllSelectedVariablesCanExecute);
             _ = InitializeAllVariables();
@@ -223,8 +225,8 @@ namespace WarehouseManagementSystem.ViewModels
 
             foreach(var tagTable in resultAllTagtables)
             {
-                TagTable tagTableItem = new TagTable(tagTable.TagTableName);
-                AllTagTables.Add(tagTableItem);
+                //TagTable tagTableItem = new TagTable(tagTable.TagTableName);
+                AllTagTables.Add(tagTable);
             }
         }
         private IEnumerable<T> FindAllSubListBoxes<T>(DependencyObject parent)

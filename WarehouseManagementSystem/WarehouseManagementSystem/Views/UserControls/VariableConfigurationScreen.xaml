@@ -55,7 +55,7 @@
                  Grid.Column="0"
                  Grid.Row="0"
                  Background="Transparent"
-                 ItemsSource="{Binding ReadPlcVariables}"
+                 ItemsSource="{Binding AllTagTables}"
                  BorderThickness="2"
                  BorderBrush="Black"
                  SelectionMode="Multiple">
@@ -69,9 +69,9 @@
             </ListBox.ContextMenu>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Expander Header="{Binding ParentName}"
+                    <Expander Header="{Binding TagTableName}"
                               IsExpanded="False">
-                        <ListBox ItemsSource="{Binding ChildSubElements}"
+                        <ListBox ItemsSource="{Binding SubVariables}"
                                  x:Name="SubVariablesListBox">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
@@ -89,13 +89,13 @@
                                                Content="Name Child: "/>
                                         <Label Grid.Column="1" 
                                                Grid.Row="0"
-                                               Content="{Binding ChildName}"/>
+                                               Content="{Binding VariableName}"/>
                                         <Label Grid.Column="0" 
                                                Grid.Row="1"
                                                Content="Name Parent: "/>
                                         <Label Grid.Column="1" 
                                                Grid.Row="1"
-                                               Content="{Binding ParentName}"/>
+                                               Content="{Binding NameParentVariable}"/>
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>

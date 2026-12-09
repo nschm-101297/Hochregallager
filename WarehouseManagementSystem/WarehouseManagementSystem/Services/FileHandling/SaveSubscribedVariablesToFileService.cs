@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -43,12 +44,26 @@ namespace WarehouseManagementSystem.Services.FileHandling
                 return false;
             }
             ObservableCollection<PlcVariableSubscribed> onlyAlreadySubscribesVariables = new ObservableCollection<PlcVariableSubscribed>(subscribedVariables.Where(sv => sv.IsSubscribed).ToList());
+            FileStream saveFileStream = new FileStream(path, FileMode.Create);
 
             try
             {
-                FileStream saveFileStream = new FileStream(path, FileMode.Create);
-                await JsonSerializer.SerializeAsync(saveFileStream, onlyAlreadySubscribesVariables);
-                return true;
+                if (onlyAlreadySubscribesVariables is null || onlyAlreadySubscribesVariables?.Count == 0)
+                {
+                    await JsonSerializer.SerializeAsync(saveFileStream, new ObservableCollection<PlcVariableSubscribed>());
+                    Debug.WriteLine($"Beschreibbar: {saveFileStream.CanWrite}");
+                    Debug.WriteLine($"Länge: {saveFileStream.Length}");
+                    Debug.WriteLine($"Position: {saveFileStream.Position}");
+                    Debug.WriteLine(saveFileStream.Name);
+                    saveFileStream.Close();
+                    return true;
+                }
+                else
+                {
+                    await JsonSerializer.SerializeAsync(saveFileStream, onlyAlreadySubscribesVariables);
+                    saveFileStream.Close();
+                    return true;
+                }
             }
             catch (Exception ex)
             {
@@ -56,6 +71,7 @@ namespace WarehouseManagementSystem.Services.FileHandling
                                 "Saving subscribed variables",
                                 MessageBoxButton.OK,
                                 MessageBoxImage.Error);
+                saveFileStream.Close(); 
                 return false;
             }
 
