@@ -8,6 +8,7 @@
         xmlns:uc="clr-namespace:WarehouseManagementSystem.Views.UserControls"
         mc:Ignorable="d"
         Background="Beige"
+        Icon="/Images/hochregallager.ico"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         Title="WarehouseManagementSystem" Height="450" Width="800">
@@ -23,6 +24,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:OrderManagementViewModel}">
             <uc:OrderManagementScreen/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VariableConfigurationScreenViewModel}">
+            <uc:VariableConfigurationScreen/>
         </DataTemplate>
         <Style TargetType="Label">
             <Setter Property="Background" Value="Transparent"/>

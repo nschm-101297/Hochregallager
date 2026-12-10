@@ -7,8 +7,13 @@ using WarehouseManagementSystem.Services.ADS;
 using WarehouseManagementSystem.Services.Database;
 using WarehouseManagementSystem.Services.Orders;
 using WarehouseManagementSystem.Services.Warehouse;
+using WarehouseManagementSystem.Services.PLC;
 using WarehouseManagementSystem.ViewModels;
 using WarehouseManagementSystem.Views;
+using System.Collections.ObjectModel;
+using WarehouseManagementSystem.Models.PLC;
+using WarehouseManagementSystem.Services.FileHandling;
+using System.Security.Cryptography.Xml;
 
 namespace WarehouseManagementSystem
 {
@@ -22,6 +27,7 @@ namespace WarehouseManagementSystem
         public DatabaseService DatabaseClient { get; set; }
         public WarehouseStoragePlaceService StoragePlaceService { get; set; }
         public OrderManagementService OrderManagementServiceClient { get; set; }
+        public ValueChangedEventHandlerService PLCVariableValueChangedService { get; set; }
         public static IConfiguration Configuration { get; private set; } = null!;
         #endregion
 
@@ -58,17 +64,51 @@ namespace WarehouseManagementSystem
             DatabaseClient = new DatabaseService();
             StoragePlaceService = new WarehouseStoragePlaceService();
             OrderManagementServiceClient = new OrderManagementService();
+            _ = LoadAllSubscribedVariables();
             MainWindow mainWindow = new MainWindow();
             MainWindow = mainWindow;
             mainWindow.Show();
         }
         protected override void OnExit(ExitEventArgs e)
         {
-            AdsClient.Dispose();
-
-            base.OnExit(e);
+            try
+            {
+                SaveSubscribedVariablesToFileService fileService = new SaveSubscribedVariablesToFileService();
+                fileService.WriteAllSubscribedVariables(PLCVariableValueChangedService.AllReadSubscribingVariables, @"C:\LocalProjects\Beckhoff\Hochregallager\savedPlcVariableSubscription.json")
+                    .GetAwaiter()
+                    .GetResult();
+            }
+            finally
+            {
+                AdsClient.Dispose();
+                base.OnExit(e);
+            }
         }
+        private async Task LoadAllSubscribedVariables()
+        {
+            SaveSubscribedVariablesToFileService fileService = new SaveSubscribedVariablesToFileService();
+            ObservableCollection<PlcVariableSubscribed> allReadSubscribedVariables = await fileService.ReadAllSubscribedVariables(@"C:\LocalProjects\Beckhoff\Hochregallager\savedPlcVariableSubscription.json");
+            if (allReadSubscribedVariables == null)
+            {
+                return;
+            }
+            PLCVariableValueChangedService = new ValueChangedEventHandlerService(allReadSubscribedVariables, DatabaseClient);
 
+            foreach (PlcVariableSubscribed plcVariableForSubscription in allReadSubscribedVariables)
+            {
+                switch (plcVariableForSubscription.SubscribedValueChangedReaction)
+                {
+                    case ValueChangedReaction.None:
+                        break;
+                    case ValueChangedReaction.DatabaseRequest:
+                        AdsClient.SubscribePlcVariable(plcVariableForSubscription, PLCVariableValueChangedService.ValueChanged_DatabaseRequest);
+                        break;
+                    case ValueChangedReaction.DatabaseWritting:
+                        AdsClient.SubscribePlcVariable(plcVariableForSubscription, PLCVariableValueChangedService.ValueChanged_DatabaseWritting);
+                        break;
+                }
+            }
+        }
         #endregion
 
         #region Interface-Methods
